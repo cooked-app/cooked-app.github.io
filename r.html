@@ -14,6 +14,7 @@
     h1 { font-size: 24px; margin: 0 0 12px; }
     p { line-height: 1.5; color: #626C60; }
     a.button { display: block; padding: 16px; border-radius: 12px; background: #234D3C; color: #fff; font-weight: 600; text-decoration: none; }
+    a.button.secondary { margin-top: 12px; background: #fff; color: #234D3C; border: 2px solid #234D3C; }
     .hidden { display: none; }
   </style>
 </head>
@@ -23,6 +24,7 @@
     <div id="share" class="hidden">
       <p>Your friend shared a recipe with you on Cooked.</p>
       <a class="button" id="open" href="#">Open in Cooked</a>
+      <a class="hidden" id="install" href="https://apps.apple.com/nl/app/cooked-my-recipes/id6843662067">Download on the App Store</a>
       <p id="missing" class="hidden">The app didn't open. Install Cooked first, then tap the button again.</p>
     </div>
     <p id="invalid" class="hidden">This recipe link is incomplete. Ask your friend to send it again.</p>
@@ -41,8 +43,14 @@
       }
       document.getElementById('open').href = link;
       document.getElementById('share').className = '';
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) document.getElementById('install').className = 'button secondary';
       if (params.get('missing')) document.getElementById('missing').className = '';
-      else location.replace(link);
+      else {
+        location.replace(link);
+        // iOS has no fallback URL: if the page is still visible, the app is probably not installed.
+        if (ios) setTimeout(function () { if (!document.hidden) document.getElementById('missing').className = ''; }, 1500);
+      }
     })();
   </script>
 </body>
